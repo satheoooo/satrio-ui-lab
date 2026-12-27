@@ -4,6 +4,17 @@
 
 **[Live playground](https://satheoooo.github.io/satrio-ui-lab/)** · [Portfolio](https://portofolio.satriolehandika.workers.dev/) · [Design foundations](docs/foundations.md)
 
+## Live preview
+
+![Dark theme homepage](docs/ui-lab-dark.jpg)
+
+<details>
+<summary>Light theme</summary>
+
+![Light theme homepage](docs/ui-lab-light.jpg)
+
+</details>
+
 ## What is inside?
 
 | Component | Interactive behaviour |

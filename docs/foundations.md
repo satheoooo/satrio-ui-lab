@@ -10,6 +10,7 @@ This specification maps directly to the CSS tokens and component state system. I
 | Text | #F3F6FA | #172335 |
 | Muted text | #A1AFC2 | #526175 |
 | Border | #303B4B | #D6DFE9 |
+| Control border | #65768E | #788799 |
 | Accent | #84B7FF | #155DC0 |
 | On accent | #10233D | #FFFFFF |
 | Success | #91DFB4 | #146940 |
