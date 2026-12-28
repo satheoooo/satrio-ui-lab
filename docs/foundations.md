@@ -1,51 +1,62 @@
-# Design foundations
+# Foundations
 
-This specification maps directly to the CSS tokens and component state system. It can be recreated as a Figma variable collection with two modes (Dark and Light).
+[Open Colors](https://satheoooo.github.io/satrio-ui-lab/#/foundations/colors) · [Use the components](components.md) · [Project setup](../README.md#reuse-in-another-project)
 
-| Semantic variable | Dark | Light |
+## Color primitives
+
+[The palette](../src/tokens.ts) defines eight families with eleven steps each. The steps are `0`, `50`, `100`, `200`, `300`, `400`, `500`, `600`, `700`, `800`, and `900`. Each scale gets darker from left to right. Only neutral 0 is pure white. Primitive values stay fixed when the mode changes.
+
+| Family | 500 | Use |
 | --- | --- | --- |
-| Canvas | #10141B | #F7F9FC |
-| Surface | #171D27 | #FFFFFF |
-| Raised | #202937 | #EDF2F9 |
-| Text | #F3F6FA | #172335 |
-| Muted text | #A1AFC2 | #526175 |
-| Border | #303B4B | #D6DFE9 |
-| Control border | #65768E | #788799 |
-| Accent | #84B7FF | #155DC0 |
-| On accent | #10233D | #FFFFFF |
-| Success | #91DFB4 | #146940 |
-| Warning | #F5CC85 | #855808 |
-| Danger | #FFB4B4 | #A02935 |
+| Primary | `#3B82F6` | Brand blue and emphasis |
+| Secondary | `#6366F1` | Complementary indigo |
+| Tertiary | `#14B8A6` | Additional teal accents |
+| Neutral | `#64748B` | Text, surfaces, and boundaries |
+| Error | `#EF4444` | Invalid entries and destructive actions |
+| Warning | `#F59E0B` | Attention and pending states |
+| Success | `#22C55E` | Completed actions |
+| Info | `#0EA5E9` | Informational messages |
 
-- Typography: Inter (system sans fallback); 11px labels, 12px secondary text, 14px body, 21–24px headings, fluid display type.
-- Spacing: four-pixel base; 4, 8, 12, 16, 24, 32px.
-- Radius: 7–8px inputs/actions, 12px gallery cards, pill for status and switch.
-- Motion: 180–220ms transitions, with reduced-motion overrides.
-- Layout: desktop sidebar with two-column gallery, collapsible navigation and single-column gallery on small screens.
+Use **Copy as** to switch between a HEX value and a CSS reference, for example `var(--primary-500)`. Choose a swatch to copy it. Under **Semantic tokens**, choose a name to copy its role, such as `var(--accent)`.
 
-## Figma state mapping
+## Semantic colors
 
-Create a component set for each reusable primitive. Bind fill/stroke/text to semantic variables and use auto layout; expose label properties where relevant.
+[theme.css](../src/theme.css) maps each role to a primitive. Light mode is the default. The dark overrides apply when the root element has `data-theme="dark"`. A component can use the same declaration in both modes.
 
-| Component | Variant properties / examples |
-| --- | --- |
-| Button | Variant: primary / secondary / ghost / danger; State: default / hover / pressed / focus / disabled / loading |
-| Text field | State: empty / filled / focus / invalid / disabled; Label, helper text, value |
-| Select | Default / focus; options shown using the native selector |
-| Switch | Checked: true / false; focus |
-| Badge | Tone: neutral / success / warning / info |
-| Dialog | Open / closed; title, content and footer |
-| Toast | Visible / hidden; message and dismiss |
-| Data table | Default / filtered / empty; name ascending / descending |
+```css
+.action {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-4);
+}
+```
 
-## QA checklist
+| Role | Light | Dark |
+| --- | --- | --- |
+| `--bg`, `--panel` | neutral 0 | neutral 900 |
+| `--raised`, `--subtle` | neutral 50, 100 | neutral 800, 700 |
+| `--text`, `--muted` | neutral 900, 600 | neutral 50, 300 |
+| `--border`, `--control-border` | neutral 200, 500 | neutral 700, 400 |
+| `--accent`, `--accent-hover` | primary 600, 700 | primary 400, 300 |
+| `--accent-ink` | neutral 0 | neutral 900 |
+| `--accent-soft`, `--accent-text` | primary 50, 700 | primary 900, 200 |
+| `--focus` | primary 600 | primary 300 |
+| `--error`, `--success`, `--info` | respective 700 | respective 300 |
+| `--warning` | warning 800 | warning 300 |
+| Feedback backgrounds, e.g. `--error-soft` | respective 50 | respective 900 |
 
-- Light and dark themes preserve readability.
-- Keyboard can reach all interactive controls; focus is visible.
-- Native dialog closes via Escape and returns focus to the opener.
-- Form validation, loading, status, filter and sort demonstrate real state changes.
-- Usage examples are visible in the playground.
-- Reduced motion preference is respected.
-- No real user information enters or leaves the static app.
+Primary 500 works as a brand swatch. White body text needs a deeper fill, so primary actions use 600 in light mode. The [token tests](../tests/tokens.test.ts) check selected text pairs at 4.5:1 and focus and control boundaries at 3:1. Check new combinations separately.
 
-A native Figma library is not included in this repository yet; this is the Figma-ready mapping for a future handoff.
+## Type, geometry and motion
+
+- System sans keeps controls familiar on each platform. The typography page shows display, three heading sizes, body, label, and caption at 48, 40, 24, 18, 16, 14, and 12px. Monospace distinguishes token names, values, and code.
+- The spacing suffix counts 4px units. Steps 1, 2, 3, 4, 6, 8, 12, and 16 map to 4, 8, 12, 16, 24, 32, 48, and 64px.
+- Use small (4px) corners for badges, medium (8px) for controls, and large (12px) for panels. Raised feedback and modal overlays use separate shadows to indicate depth.
+- Pointer presses use 120ms with `--ease-out`. The state and overlay budgets are 160ms and 200ms. Keyboard navigation stays immediate. Reduced motion removes press movement and spinner rotation.
+
+## Handoff
+
+**Download CSS** includes the primitive variables and the contents of `theme.css`. **Download JSON** contains the 88 primitive colors under `color.<family>.<step>`. Each token has a color type, normalized sRGB channels, and alpha 1. The JSON does not include semantic aliases or component styles.
+
+For Figma, map the primitive collection to names like `color/primary/500`. Create a second collection with Light and Dark modes using the table above. Bind component fills and strokes to those roles. Button variant names describe action priority, so the secondary button uses a neutral outline and the tertiary button uses a soft primary surface. The catalog exports tokens only. It does not create or update a Figma library.
